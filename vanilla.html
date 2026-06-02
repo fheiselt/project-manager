@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Expense Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; color: #1a1a2e; }
+
+  /* Sidebar */
+  .layout { display: flex; height: 100vh; }
+  .sidebar { width: 260px; background: #1a1a2e; color: #e0e0f0; display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-header { padding: 20px 16px 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7c7caa; border-bottom: 1px solid #2a2a4a; }
+  .project-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .project-item { display: flex; align-items: center; gap: 8px; padding: 10px 16px; cursor: pointer; font-size: 14px; border-left: 3px solid transparent; transition: background 0.15s; }
+  .project-item:hover { background: #2a2a4a; }
+  .project-item.active { background: #2a2a4a; border-left-color: #6c63ff; color: #fff; }
+  .project-item .proj-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .project-item .proj-del { opacity: 0; font-size: 16px; color: #ff6b6b; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+  .project-item:hover .proj-del { opacity: 1; }
+  .sidebar-footer { padding: 12px 16px; border-top: 1px solid #2a2a4a; }
+  .btn-new-project { width: 100%; padding: 10px; background: #6c63ff; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .btn-new-project:hover { background: #5a52e0; }
+
+  /* Main content */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: #fff; border-bottom: 1px solid #e4e6ef; padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+  .topbar h1 { font-size: 20px; font-weight: 700; flex: 1; }
+  .topbar .proj-edit { background: none; border: none; cursor: pointer; font-size: 16px; color: #6c63ff; padding: 4px 8px; border-radius: 6px; }
+  .topbar .proj-edit:hover { background: #f0eeff; }
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* Empty state */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #9999bb; gap: 12px; }
+  .empty-state .icon { font-size: 64px; }
+  .empty-state p { font-size: 16px; }
+
+  /* Expense Groups */
+  .group-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 20px; overflow: hidden; }
+  .group-header { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: #f7f7fc; border-bottom: 1px solid #e8e8f8; }
+  .group-title-input { font-size: 15px; font-weight: 700; border: none; background: transparent; color: #1a1a2e; flex: 1; outline: none; }
+  .group-title-input:focus { background: #eeeeff; border-radius: 4px; padding: 2px 6px; }
+  .group-mult-label { font-size: 12px; color: #9999bb; }
+  .group-mult-input { width: 80px; padding: 4px 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; text-align: center; }
+  .group-del { background: none; border: none; cursor: pointer; color: #ff6b6b; font-size: 18px; padding: 4px; border-radius: 6px; }
+  .group-del:hover { background: #ffe0e0; }
+
+  /* Expense table */
+  .expense-table { width: 100%; border-collapse: collapse; }
+  .expense-table th { background: #f0f0fa; text-align: left; padding: 8px 12px; font-size: 12px; font-weight: 600; color: #7777aa; text-transform: uppercase; letter-spacing: 0.05em; }
+  .expense-table td { padding: 8px 12px; border-top: 1px solid #f0f0fa; vertical-align: middle; }
+  .expense-table tr:hover td { background: #fafafe; }
+  .cell-input { width: 100%; border: 1px solid transparent; border-radius: 6px; padding: 5px 8px; font-size: 14px; background: transparent; outline: none; }
+  .cell-input:focus { border-color: #6c63ff; background: #f0eeff; }
+  .col-desc { width: 35%; }
+  .col-count { width: 10%; }
+  .col-cost { width: 13%; }
+  .col-mult { width: 13%; }
+  .col-total { width: 14%; font-weight: 600; color: #1a1a2e; }
+  .col-del { width: 5%; text-align: center; }
+  .row-del { background: none; border: none; cursor: pointer; color: #ccc; font-size: 16px; padding: 4px 6px; border-radius: 6px; }
+  .row-del:hover { color: #ff6b6b; background: #ffe0e0; }
+
+  .group-footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; background: #f7f7fc; border-top: 1px solid #e8e8f8; }
+  .btn-add-row { background: none; border: none; color: #6c63ff; font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
+  .btn-add-row:hover { background: #f0eeff; }
+  .group-subtotal { font-size: 13px; font-weight: 700; color: #1a1a2e; }
+  .group-subtotal span { color: #6c63ff; }
+
+  /* Actions bar */
+  .actions-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .btn { padding: 9px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .btn-outline { background: #fff; border: 1.5px solid #6c63ff; color: #6c63ff; }
+  .btn-outline:hover { background: #f0eeff; }
+  .btn-primary { background: #6c63ff; color: #fff; }
+  .btn-primary:hover { background: #5a52e0; }
+  .btn-green { background: #27ae60; color: #fff; }
+  .btn-green:hover { background: #219a52; }
+  .total-bar { margin-left: auto; font-size: 16px; font-weight: 700; background: #fff; padding: 8px 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .total-bar span { color: #6c63ff; }
+
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; padding: 28px; width: 380px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+  .modal h2 { font-size: 18px; margin-bottom: 16px; }
+  .modal input { width: 100%; padding: 10px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 15px; outline: none; margin-bottom: 14px; }
+  .modal input:focus { border-color: #6c63ff; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-cancel { background: #f0f0f0; color: #555; }
+  .btn-cancel:hover { background: #e0e0e0; }
+
+  /* Save indicator */
+  .save-status { font-size: 12px; color: #9999bb; }
+  .save-status.saved { color: #27ae60; }
+  .save-status.error { color: #e74c3c; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">Projects</div>
+    <div class="project-list" id="projectList"></div>
+    <div class="sidebar-footer">
+      <button class="btn-new-project" onclick="openNewProjectModal()">+ New Project</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <h1 id="projectTitle">Select a project</h1>
+      <button class="proj-edit" id="editTitleBtn" onclick="openRenameModal()" style="display:none" title="Rename project">✏️</button>
+      <span class="save-status" id="saveStatus"></span>
+    </div>
+    <div class="content" id="mainContent">
+      <div class="empty-state">
+        <div class="icon">📂</div>
+        <p>Select or create a project to get started</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Project Modal -->
+<div class="modal-overlay" id="newProjectModal">
+  <div class="modal">
+    <h2>New Project</h2>
+    <input type="text" id="newProjectName" placeholder="Project name" onkeydown="if(event.key==='Enter')confirmNewProject()">
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModals()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmNewProject()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Modal -->
+<div class="modal-overlay" id="renameModal">
+  <div class="modal">
+    <h2>Rename Project</h2>
+    <input type="text" id="renameInput" placeholder="New name" onkeydown="if(event.key==='Enter')confirmRename()">
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModals()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmRename()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let data = { projects: [] };
+let currentProjectId = null;
+let saveTimer = null;
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ─── Persistence ─────────────────────────────────────────────────────────────
+async function loadData() {
+  try {
+    const res = await fetch('/api/data');
+    if (res.ok) data = await res.json();
+  } catch(e) { /* server not available */ }
+  renderSidebar();
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveData, 800);
+  setStatus('Unsaved changes…', '');
+}
+
+async function saveData() {
+  try {
+    const res = await fetch('/api/data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (res.ok) setStatus('Saved', 'saved');
+    else setStatus('Save failed', 'error');
+  } catch(e) { setStatus('Offline — not saved', 'error'); }
+}
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('saveStatus');
+  el.textContent = msg;
+  el.className = 'save-status ' + cls;
+}
+
+// ─── Projects ─────────────────────────────────────────────────────────────────
+function openNewProjectModal() {
+  document.getElementById('newProjectName').value = '';
+  document.getElementById('newProjectModal').classList.add('open');
+  setTimeout(() => document.getElementById('newProjectName').focus(), 50);
+}
+function openRenameModal() {
+  const proj = currentProject();
+  document.getElementById('renameInput').value = proj.name;
+  document.getElementById('renameModal').classList.add('open');
+  setTimeout(() => document.getElementById('renameInput').focus(), 50);
+}
+function closeModals() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+}
+function confirmNewProject() {
+  const name = document.getElementById('newProjectName').value.trim();
+  if (!name) return;
+  const proj = { id: uid(), name, groups: [] };
+  data.projects.push(proj);
+  closeModals();
+  scheduleSave();
+  renderSidebar();
+  selectProject(proj.id);
+}
+function confirmRename() {
+  const name = document.getElementById('renameInput').value.trim();
+  if (!name) return;
+  currentProject().name = name;
+  closeModals();
+  scheduleSave();
+  renderSidebar();
+  document.getElementById('projectTitle').textContent = name;
+  // keep active highlight
+  document.querySelectorAll('.project-item').forEach(el => el.classList.toggle('active', el.dataset.id === currentProjectId));
+}
+function deleteProject(id, e) {
+  e.stopPropagation();
+  if (!confirm('Delete this project?')) return;
+  data.projects = data.projects.filter(p => p.id !== id);
+  if (currentProjectId === id) {
+    currentProjectId = null;
+    document.getElementById('projectTitle').textContent = 'Select a project';
+    document.getElementById('editTitleBtn').style.display = 'none';
+    document.getElementById('mainContent').innerHTML = `<div class="empty-state"><div class="icon">📂</div><p>Select or create a project to get started</p></div>`;
+  }
+  scheduleSave();
+  renderSidebar();
+}
+function currentProject() { return data.projects.find(p => p.id === currentProjectId); }
+function selectProject(id) {
+  currentProjectId = id;
+  const proj = currentProject();
+  document.getElementById('projectTitle').textContent = proj.name;
+  document.getElementById('editTitleBtn').style.display = '';
+  renderSidebar();
+  renderProject();
+}
+
+function renderSidebar() {
+  const list = document.getElementById('projectList');
+  list.innerHTML = '';
+  data.projects.forEach(proj => {
+    const div = document.createElement('div');
+    div.className = 'project-item' + (proj.id === currentProjectId ? ' active' : '');
+    div.dataset.id = proj.id;
+    div.innerHTML = `<span class="proj-name">${esc(proj.name)}</span><span class="proj-del" onclick="deleteProject('${proj.id}',event)" title="Delete">🗑</span>`;
+    div.addEventListener('click', () => selectProject(proj.id));
+    list.appendChild(div);
+  });
+}
+
+// ─── Groups & Expenses ────────────────────────────────────────────────────────
+function addGroup() {
+  const proj = currentProject();
+  proj.groups.push({ id: uid(), name: 'New Group', multiplier: 1, expenses: [] });
+  scheduleSave();
+  renderProject();
+}
+function deleteGroup(gid) {
+  if (!confirm('Delete this group?')) return;
+  const proj = currentProject();
+  proj.groups = proj.groups.filter(g => g.id !== gid);
+  scheduleSave();
+  renderProject();
+}
+function addExpense(gid) {
+  const group = currentProject().groups.find(g => g.id === gid);
+  group.expenses.push({ id: uid(), desc: '', count: 1, cost: 0, multiplier: 1 });
+  scheduleSave();
+  renderProject();
+}
+function deleteExpense(gid, eid) {
+  const group = currentProject().groups.find(g => g.id === gid);
+  group.expenses = group.expenses.filter(e => e.id !== eid);
+  scheduleSave();
+  renderProject();
+}
+
+function updateGroup(gid, field, val) {
+  const group = currentProject().groups.find(g => g.id === gid);
+  group[field] = field === 'multiplier' ? parseFloat(val) || 1 : val;
+  scheduleSave();
+  // re-render just totals
+  refreshTotals(gid);
+}
+
+function updateExpense(gid, eid, field, val) {
+  const group = currentProject().groups.find(g => g.id === gid);
+  const exp = group.expenses.find(e => e.id === eid);
+  if (['count','cost','multiplier'].includes(field)) exp[field] = parseFloat(val) || 0;
+  else exp[field] = val;
+  scheduleSave();
+  refreshTotals(gid);
+}
+
+function calcExpenseTotal(exp, groupMult) {
+  return exp.count * exp.cost * (exp.multiplier || 1) * (groupMult || 1);
+}
+function calcGroupTotal(group) {
+  return group.expenses.reduce((s, e) => s + calcExpenseTotal(e, group.multiplier), 0);
+}
+function calcProjectTotal(proj) {
+  return proj.groups.reduce((s, g) => s + calcGroupTotal(g), 0);
+}
+
+function fmt(n) { return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' }); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function refreshTotals(gid) {
+  const proj = currentProject();
+  const group = proj.groups.find(g => g.id === gid);
+  // update each row total
+  group.expenses.forEach(exp => {
+    const cell = document.querySelector(`[data-row-total="${exp.id}"]`);
+    if (cell) cell.textContent = fmt(calcExpenseTotal(exp, group.multiplier));
+  });
+  // update group subtotal
+  const sub = document.querySelector(`[data-group-sub="${gid}"]`);
+  if (sub) sub.innerHTML = `Subtotal: <span>${fmt(calcGroupTotal(group))}</span>`;
+  // update project total
+  const tot = document.getElementById('projectTotalVal');
+  if (tot) tot.textContent = fmt(calcProjectTotal(proj));
+}
+
+function renderProject() {
+  const proj = currentProject();
+  const content = document.getElementById('mainContent');
+  let html = `
+    <div class="actions-bar">
+      <button class="btn btn-outline" onclick="addGroup()">+ Add Group</button>
+      <button class="btn btn-green" onclick="exportExcel()">⬇ Export to Excel</button>
+      <div class="total-bar">Project Total: <span id="projectTotalVal">${fmt(calcProjectTotal(proj))}</span></div>
+    </div>`;
+
+  proj.groups.forEach(group => {
+    html += `
+    <div class="group-card" id="group-${group.id}">
+      <div class="group-header">
+        <input class="group-title-input" value="${esc(group.name)}"
+          onchange="updateGroup('${group.id}','name',this.value)"
+          placeholder="Group name">
+        <span class="group-mult-label">Group ×</span>
+        <input class="group-mult-input" type="number" min="0" step="0.01" value="${group.multiplier ?? 1}"
+          onchange="updateGroup('${group.id}','multiplier',this.value)"
+          title="Group-level multiplier applied to all items">
+        <button class="group-del" onclick="deleteGroup('${group.id}')" title="Delete group">🗑</button>
+      </div>
+      <table class="expense-table">
+        <thead><tr>
+          <th class="col-desc">Description</th>
+          <th class="col-count">Count</th>
+          <th class="col-cost">Unit Cost</th>
+          <th class="col-mult">Item ×</th>
+          <th class="col-total">Line Total</th>
+          <th class="col-del"></th>
+        </tr></thead>
+        <tbody>`;
+
+    group.expenses.forEach(exp => {
+      const total = calcExpenseTotal(exp, group.multiplier);
+      html += `<tr>
+        <td><input class="cell-input col-desc" value="${esc(exp.desc)}" placeholder="Description"
+          onchange="updateExpense('${group.id}','${exp.id}','desc',this.value)"></td>
+        <td><input class="cell-input" type="number" min="0" step="1" value="${exp.count}"
+          oninput="updateExpense('${group.id}','${exp.id}','count',this.value)"></td>
+        <td><input class="cell-input" type="number" min="0" step="0.01" value="${exp.cost}"
+          oninput="updateExpense('${group.id}','${exp.id}','cost',this.value)"></td>
+        <td><input class="cell-input" type="number" min="0" step="0.01" value="${exp.multiplier ?? 1}"
+          oninput="updateExpense('${group.id}','${exp.id}','multiplier',this.value)"
+          title="Item-level multiplier"></td>
+        <td data-row-total="${exp.id}">${fmt(total)}</td>
+        <td><button class="row-del" onclick="deleteExpense('${group.id}','${exp.id}')" title="Delete row">✕</button></td>
+      </tr>`;
+    });
+
+    html += `</tbody></table>
+      <div class="group-footer">
+        <button class="btn-add-row" onclick="addExpense('${group.id}')">+ Add Expense</button>
+        <div class="group-subtotal" data-group-sub="${group.id}">Subtotal: <span>${fmt(calcGroupTotal(group))}</span></div>
+      </div>
+    </div>`;
+  });
+
+  if (proj.groups.length === 0) {
+    html += `<div class="empty-state" style="height:300px"><div class="icon">📋</div><p>No expense groups yet — click "Add Group" to start</p></div>`;
+  }
+
+  content.innerHTML = html;
+}
+
+// ─── Excel Export ─────────────────────────────────────────────────────────────
+function exportExcel() {
+  const proj = currentProject();
+  const wb = XLSX.utils.book_new();
+  const rows = [];
+
+  rows.push([proj.name]);
+  rows.push([]);
+  rows.push(['Group', 'Description', 'Count', 'Unit Cost', 'Item Multiplier', 'Group Multiplier', 'Line Total']);
+
+  proj.groups.forEach(group => {
+    group.expenses.forEach((exp, i) => {
+      rows.push([
+        i === 0 ? group.name : '',
+        exp.desc,
+        exp.count,
+        exp.cost,
+        exp.multiplier ?? 1,
+        group.multiplier ?? 1,
+        calcExpenseTotal(exp, group.multiplier)
+      ]);
+    });
+    rows.push(['', 'Group Subtotal', '', '', '', '', calcGroupTotal(group)]);
+    rows.push([]);
+  });
+
+  rows.push([]);
+  rows.push(['', '', '', '', '', 'PROJECT TOTAL', calcProjectTotal(proj)]);
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+
+  // Column widths
+  ws['!cols'] = [{ wch: 22 }, { wch: 32 }, { wch: 10 }, { wch: 12 }, { wch: 16 }, { wch: 18 }, { wch: 14 }];
+
+  // Bold project name
+  if (ws['A1']) ws['A1'].s = { font: { bold: true, sz: 14 } };
+
+  XLSX.utils.book_append_sheet(wb, ws, proj.name.slice(0, 31));
+  XLSX.writeFile(wb, `${proj.name.replace(/[^a-z0-9]/gi,'_')}_expenses.xlsx`);
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.modal-overlay').forEach(m =>
+  m.addEventListener('click', e => { if (e.target === m) closeModals(); })
+);
+loadData();
+</script>
+</body>
+</html>

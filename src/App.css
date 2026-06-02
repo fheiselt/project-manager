@@ -1,0 +1,1037 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f3f5f9;
+  color: #333;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  font-size: 1.2rem;
+  color: #666;
+}
+
+/* ---- Login ---- */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: #f3f5f9;
+}
+
+.login-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  width: 320px;
+}
+
+.login-card h1 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.login-card p {
+  color: #666;
+  margin-bottom: 1.5rem;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.login-card input:focus {
+  border-color: #1976d2;
+}
+
+.btn-primary {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 500;
+  background: #1976d2;
+  color: white;
+  transition: background 0.15s;
+}
+
+.btn-primary:hover:not(:disabled) { background: #1565c0; }
+.btn-primary:disabled { opacity: 0.6; cursor: default; }
+
+.toggle-mode {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.toggle-mode span {
+  color: #1976d2;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.error {
+  color: #d32f2f;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+/* ---- App layout: sidebar + main ---- */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: row;
+}
+
+/* ---- Sidebar ---- */
+.sidebar {
+  width: 210px;
+  min-width: 210px;
+  background: #1a2332;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 20;
+}
+
+.sidebar-section {
+  padding-top: 1.25rem;
+}
+
+.sidebar-label {
+  padding: 0 1.25rem 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #6b7a99;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.48rem 1rem;
+  margin: 0.1rem 0.6rem;
+  color: #c4cfe6;
+  cursor: pointer;
+  font-size: 0.875rem;
+  border-radius: 5px;
+  transition: background 0.1s, color 0.1s;
+}
+
+.sidebar-item-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-item-delete {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6b7a99;
+  font-size: 0.7rem;
+  padding: 1px 4px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-left: 0.25rem;
+  line-height: 1;
+}
+
+.sidebar-item:hover .sidebar-item-delete { display: block; }
+.sidebar-item-delete:hover { color: #ef4444; background: rgba(239,68,68,0.15); }
+
+.sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #e8eeff;
+}
+
+.sidebar-item.active {
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.sidebar-empty {
+  padding: 0.35rem 1rem;
+  margin: 0.1rem 0.6rem;
+  font-size: 0.8rem;
+  color: #3d4f6e;
+  font-style: italic;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 1.25rem;
+}
+
+.sidebar-new-btn {
+  width: 100%;
+  padding: 0.6rem;
+  background: #3b5bdb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+
+.sidebar-new-btn:hover { background: #2f4ec4; }
+
+/* ---- Main wrapper ---- */
+.main-wrapper {
+  flex: 1;
+  margin-left: 210px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ---- App header (user info only) ---- */
+.app-header {
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 0.55rem 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.user-info button {
+  padding: 0.25rem 0.75rem;
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.user-info button:hover { background: #eee; }
+
+/* ---- Main content area ---- */
+.app-main {
+  flex: 1;
+  padding: 1.5rem 2rem;
+  background: #f3f5f9;
+}
+
+/* ---- Welcome / empty states ---- */
+.welcome-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 55vh;
+  color: #9ca3af;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* ---- Project detail view ---- */
+.project-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.project-detail-top {
+  padding-bottom: 0.1rem;
+}
+
+.project-detail-title {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #1a2332;
+}
+
+.project-detail-title .editable {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #1a2332;
+}
+
+/* ---- Project action bar ---- */
+.project-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn-add-group {
+  padding: 0.45rem 1rem;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #374151;
+  font-weight: 500;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.btn-add-group:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.btn-export-excel {
+  padding: 0.45rem 1rem;
+  background: #16a34a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+
+.btn-export-excel:hover { background: #15803d; }
+
+.project-total-box {
+  margin-left: auto;
+  padding: 0.45rem 1.1rem;
+  background: white;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.project-total-amount { color: #1976d2; }
+
+/* ---- Project employees section ---- */
+.emp-section {
+  border-color: #e9ecef;
+}
+
+.emp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 1.25rem;
+  border-bottom: 1px solid #f5f5f5;
+  font-size: 0.9rem;
+}
+
+.emp-row:last-child { border-bottom: none; }
+
+/* ---- Group sections ---- */
+.group-section {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+  overflow: hidden;
+  border: 1px solid #e9ecef;
+}
+
+.group-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  background: #f8f9fb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.group-section-header .editable {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a2332;
+}
+
+.group-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.group-emp-toggle {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 0.95rem;
+  opacity: 0.35;
+  transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+
+.group-emp-toggle input {
+  display: none;
+}
+
+.group-emp-toggle:hover {
+  opacity: 0.7;
+  background: #f0f2f5;
+}
+
+.group-emp-toggle.active {
+  opacity: 1;
+  background: #e8f0fe;
+}
+
+.group-mult-label {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.btn-delete-group {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: #d97706;
+  transition: background 0.1s, color 0.1s;
+  line-height: 1;
+}
+
+.btn-delete-group:hover {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.empty-inline {
+  padding: 1rem 1.25rem;
+  color: #9ca3af;
+  font-size: 0.875rem;
+}
+
+/* ---- Group section footer ---- */
+.group-section-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1.25rem;
+  border-top: 1px solid #f0f2f5;
+}
+
+.btn-add-expense {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #1976d2;
+  font-size: 0.875rem;
+  padding: 0;
+  font-weight: 500;
+  transition: color 0.1s;
+}
+
+.btn-add-expense:hover {
+  color: #1565c0;
+  text-decoration: underline;
+}
+
+.group-subtotal {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.subtotal-amount { color: #1976d2; }
+
+/* ---- Expense table ---- */
+.expense-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.expense-table th {
+  text-align: left;
+  padding: 0.5rem 1rem;
+  background: #fafafa;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid #eee;
+}
+
+.expense-table td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #f5f5f5;
+  font-size: 0.9rem;
+}
+
+.expense-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.expense-table tbody tr:hover {
+  background: #fafbfc;
+}
+
+.expense-table tfoot td {
+  padding: 0.75rem 1rem;
+  border-top: 2px solid #eee;
+  background: #fafafa;
+  font-size: 0.9rem;
+}
+
+/* Multiplier column - shown in blue to indicate editability */
+.mult-cell .editable {
+  color: #1976d2;
+  font-weight: 500;
+}
+
+/* ---- Editable primitives ---- */
+.editable {
+  cursor: text;
+  padding: 2px 4px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+
+.editable:hover {
+  background: #f0f0f0;
+  border-color: #ddd;
+}
+
+.editable-placeholder {
+  color: #bbb;
+  font-style: italic;
+}
+
+input[type="text"],
+input[type="number"],
+input:not([type]) {
+  padding: 2px 6px;
+  border: 1px solid #1976d2;
+  border-radius: 3px;
+  font-size: inherit;
+  outline: none;
+  font-family: inherit;
+}
+
+/* ---- Shared list views (Employees, Saved Expenses, Saved Groups) ---- */
+.list-view {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+  overflow: hidden;
+  border: 1px solid #e9ecef;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.list-header h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.list-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.list-header button {
+  padding: 0.4rem 0.9rem;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background 0.15s;
+}
+
+.list-header button:hover { background: #1565c0; }
+
+.empty {
+  padding: 2rem;
+  text-align: center;
+  color: #999;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid #f5f5f5;
+  transition: background 0.1s;
+}
+
+.list-item:last-child { border-bottom: none; }
+.list-item:hover { background: #fafafa; }
+
+.item-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.item-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.item-total {
+  font-weight: 600;
+  color: #1976d2;
+}
+
+/* ---- Delete / action buttons ---- */
+.btn-delete {
+  padding: 0.2rem 0.5rem;
+  background: none;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #999;
+  font-size: 0.75rem;
+  margin-left: 0.5rem;
+  transition: all 0.1s;
+}
+
+.btn-delete:hover {
+  background: #ffebee;
+  border-color: #ef9a9a;
+  color: #c62828;
+}
+
+.btn-export {
+  padding: 0.3rem 0.75rem;
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #a5d6a7;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.btn-export:hover { background: #c8e6c9; }
+
+.btn-reactivate {
+  padding: 0.2rem 0.55rem;
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #a5d6a7;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.btn-reactivate:hover { background: #c8e6c9; }
+
+.btn-text {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #1976d2;
+  font-size: 0.8rem;
+  padding: 2px 4px;
+}
+
+.btn-text:hover { text-decoration: underline; }
+
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #999;
+  font-size: 0.9rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.btn-icon:hover { background: #f5f5f5; color: #333; }
+
+/* ---- Employee rows ---- */
+.employee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.25rem;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.employee-row:last-child { border-bottom: none; }
+
+.employee-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.employee-name { font-weight: 500; font-size: 0.9rem; }
+.employee-title { font-size: 0.8rem; color: #999; }
+
+.employee-row-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.employee-pay { font-size: 0.85rem; font-weight: 500; color: #1976d2; }
+
+.employee-inactive { opacity: 0.55; }
+
+.badge-inactive {
+  font-size: 0.7rem;
+  background: #f5f5f5;
+  color: #999;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 1px 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.inactive-table tbody tr { opacity: 0.55; }
+
+/* ---- Inline select ---- */
+.select-inline {
+  padding: 2px 4px;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  background: white;
+  cursor: pointer;
+  outline: none;
+}
+
+.select-inline:focus { border-color: #1976d2; }
+
+/* ---- Modal / Picker ---- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal {
+  background: white;
+  border-radius: 8px;
+  width: 360px;
+  max-width: calc(100vw - 2rem);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.modal-header h3 { font-size: 1rem; font-weight: 600; }
+
+.modal-label {
+  padding: 0.5rem 1.25rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1.25rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.1s;
+}
+
+.picker-item:hover { background: #f5f5f5; }
+
+.picker-meta { font-size: 0.8rem; color: #999; }
+
+.modal-divider { height: 1px; background: #f0f0f0; margin: 0.25rem 0; }
+
+/* ---- Dropdown (employee add) ---- */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  z-index: 20;
+  min-width: 160px;
+  overflow: hidden;
+}
+
+.dropdown-item {
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.dropdown-item:hover { background: #f5f5f5; }
+
+.dropdown-meta { font-size: 0.78rem; color: #999; margin-left: 0.5rem; }
+
+/* ---- Saved group expanded body ---- */
+.saved-group-body {
+  background: #fafafa;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.saved-group-body-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1.25rem 0.5rem 2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.saved-group-body-header button {
+  padding: 0.25rem 0.6rem;
+  background: #e8f0fe;
+  color: #1976d2;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.saved-group-body-header button:hover { background: #c5d9fc; }
+
+/* ---- Checkbox label ---- */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: #555;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* ---- Hamburger (hidden on desktop) ---- */
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: #374151;
+  padding: 4px 8px;
+  border-radius: 4px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.hamburger:hover { background: #f0f0f0; }
+
+/* ---- Sidebar overlay (mobile only) ---- */
+.sidebar-overlay {
+  display: none;
+}
+
+/* ---- Table scroll wrapper ---- */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ====================================================================
+   MOBILE  ≤ 768px
+   ==================================================================== */
+@media (max-width: 768px) {
+
+  /* Show hamburger */
+  .hamburger { display: block; }
+
+  /* Overlay behind open sidebar */
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 19;
+  }
+
+  /* Sidebar becomes a drawer */
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.24s ease;
+    box-shadow: none;
+  }
+
+  .sidebar.sidebar-open {
+    transform: translateX(0);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Main fills the full screen */
+  .main-wrapper { margin-left: 0; }
+
+  /* Header: hamburger on left, user info on right */
+  .app-header { justify-content: space-between; }
+
+  /* Reduce content padding */
+  .app-main { padding: 1rem 0.75rem; }
+
+  /* Login card full-width on small screens */
+  .login-card {
+    width: calc(100vw - 2rem);
+    max-width: 360px;
+  }
+
+  /* Project title smaller */
+  .project-detail-title,
+  .project-detail-title .editable {
+    font-size: 1.25rem;
+  }
+
+  /* Action bar wraps and Project Total goes full-width */
+  .project-actions-bar { flex-wrap: wrap; }
+
+  .project-total-box {
+    margin-left: 0;
+    flex-basis: 100%;
+    text-align: right;
+  }
+
+  /* Group header wraps on very narrow screens */
+  .group-section-header { flex-wrap: wrap; gap: 0.5rem; }
+
+  /* Expense table has a minimum width so it scrolls inside the card */
+  .table-scroll .expense-table { min-width: 480px; }
+
+  /* Bigger touch targets for small action buttons */
+  .btn-delete {
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0;
+  }
+
+  .btn-delete-group { padding: 6px 8px; }
+
+  .row-del { padding: 6px 8px; }
+
+  /* Sidebar footer new-project button stays easy to tap */
+  .sidebar-new-btn { padding: 0.75rem; font-size: 0.95rem; }
+
+  /* Employee rows wrap on small screens */
+  .emp-row { flex-wrap: wrap; gap: 0.4rem; }
+
+  /* Saved groups list item wraps */
+  .list-item { flex-wrap: wrap; gap: 0.5rem; }
+  .item-meta { flex-wrap: wrap; gap: 0.5rem; }
+
+  /* Project employees section action bar */
+  .group-header-right { flex-wrap: wrap; }
+}
+
+/* ====================================================================
+   SMALL MOBILE  ≤ 480px
+   ==================================================================== */
+@media (max-width: 480px) {
+  .app-main { padding: 0.75rem 0.5rem; }
+
+  .project-actions-bar { gap: 0.5rem; }
+
+  .btn-add-group,
+  .btn-export-excel {
+    flex: 1;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .group-section-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .group-subtotal { align-self: flex-end; }
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: #1976d2;
+}
