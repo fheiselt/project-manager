@@ -355,8 +355,21 @@ body {
 .project-total-amount { color: #1976d2; }
 
 /* ---- Project employees section ---- */
-.emp-section {
+.group-section.emp-section {
   border-color: #e9ecef;
+  /* Let the Add Employee dropdown escape the card instead of being clipped */
+  overflow: visible;
+  position: relative;
+  z-index: 5;
+}
+
+.emp-section .group-section-header {
+  border-radius: 8px 8px 0 0;
+}
+
+.emp-section .dropdown {
+  max-height: 320px;
+  overflow-y: auto;
 }
 
 .emp-row {
